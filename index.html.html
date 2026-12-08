@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Little Universe of Friendship</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(19, 79, 126, 0.22), transparent 48%),
+        radial-gradient(circle at 15% 18%, rgba(76, 190, 224, 0.13) 1px, transparent 2px),
+        radial-gradient(circle at 82% 28%, rgba(76, 190, 224, 0.15) 1px, transparent 2px),
+        radial-gradient(circle at 25% 78%, rgba(76, 190, 224, 0.12) 1px, transparent 2px),
+        #030817;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 34px 16px 50px;
+    }
+
+    .cielo-fugaz { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    .cielo-fugaz span {
+      position: absolute; width: 125px; height: 2px; border-radius: 50%;
+      background: linear-gradient(90deg, rgba(130,240,255,0), rgba(130,240,255,.9), rgba(255,255,255,0));
+      box-shadow: 0 0 8px rgba(91,220,255,.8);
+      transform: rotate(-32deg); opacity: 0;
+      animation: estrellaFugaz 6.8s linear infinite;
+    }
+    .cielo-fugaz span:nth-child(1) { top: 17%; left: -18%; animation-delay: .8s; }
+    .cielo-fugaz span:nth-child(2) { top: 38%; left: -22%; animation-delay: 4.1s; animation-duration: 9s; }
+    .cielo-fugaz span:nth-child(3) { top: 8%; left: 38%; animation-delay: 2.7s; animation-duration: 8.5s; }
+    .cielo-fugaz span:nth-child(4) { top: 55%; left: -25%; animation-delay: 1.6s; animation-duration: 8s; }
+    .cielo-fugaz span:nth-child(5) { top: 72%; left: 8%; animation-delay: 5.2s; animation-duration: 9.2s; }
+    .cielo-fugaz span:nth-child(6) { top: 26%; left: 55%; animation-delay: 3.8s; animation-duration: 7.8s; }
+    .cielo-fugaz span:nth-child(7) { top: 88%; left: -20%; animation-delay: 6.4s; animation-duration: 9.5s; }
+    .cielo-fugaz span:nth-child(8) { top: 4%; left: 72%; animation-delay: 7.1s; animation-duration: 8.8s; }
+    .cielo-fugaz span:nth-child(9) { top: 46%; left: 28%; animation-delay: 9.3s; animation-duration: 7.2s; }
+    @keyframes estrellaFugaz {
+      0% { transform: translate3d(0,0,0) rotate(-32deg); opacity: 0; }
+      5% { opacity: .85; }
+      17% { opacity: .65; }
+      28%,100% { transform: translate3d(115vw,58vh,0) rotate(-32deg); opacity: 0; }
+    }
+    body > :not(.cielo-fugaz) { position: relative; z-index: 1; }
+
+    h1 {
+      margin: 0 0 14px;
+      color: #4699ad;
+      font-size: clamp(32px, 6vw, 54px);
+    }
+
+    .intro {
+      margin: 0;
+      color: #d6d6e7;
+      font-size: clamp(17px, 3vw, 23px);
+    }
+
+    .universo {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 38px auto 22px;
+      width: min(100%, 560px);
+    }
+
+    .escena {
+      position: relative;
+      width: 360px;
+      height: 330px;
+      max-width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 900px;
+      transform-style: preserve-3d;
+    }
+
+    .planeta {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      overflow: hidden;
+      background: radial-gradient(circle at 36% 30%, #062c43 0%, #031a2b 55%, #010713 100%);
+      box-shadow:
+        0 0 20px rgba(0, 225, 242, 0.9),
+        0 0 55px rgba(0, 194, 222, 0.48),
+        0 0 110px rgba(0, 130, 170, 0.25),
+        inset -25px -15px 38px rgba(0, 0, 10, 0.85),
+        inset 10px 8px 25px rgba(35, 240, 255, 0.16);
+      transform-style: preserve-3d;
+      z-index: 2;
+    }
+
+    .capa-palabras {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+
+    .globo-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+    }
+
+    .palabra {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      color: #63edfa;
+      font-size: 7px;
+      font-weight: 800;
+      letter-spacing: 0.15px;
+      white-space: nowrap;
+      text-shadow: 0 0 4px #19d8f4, 0 0 9px rgba(25, 216, 244, 0.9);
+      filter: drop-shadow(0 0 2px rgba(66, 231, 255, 0.8));
+      animation: brillar 2s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    .palabra:nth-child(3n) { color: #27d9ee; }
+    .palabra:nth-child(4n) { color: #b5fbff; }
+    .palabra:nth-child(5n) { color: #39aeca; }
+
+    @keyframes brillar {
+      from { filter: brightness(0.75); }
+      to   { filter: brightness(1.35); }
+    }
+
+
+    .destellos-orbita {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 360px; height: 360px;
+      margin: -180px 0 0 -180px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .destello {
+      position: absolute;
+      width: var(--tam, 3px); height: var(--tam, 3px);
+      left: 50%; top: 50%; border-radius: 50%;
+      background: #bafaff;
+      box-shadow: 0 0 5px 1px rgba(76,225,255,.9), 0 0 12px rgba(30,185,255,.75);
+      opacity: .35;
+      animation: pulsoDestello var(--dur, 2.8s) ease-in-out infinite alternate;
+      animation-delay: var(--ret, 0s);
+    }
+    @keyframes pulsoDestello {
+      from { opacity: .18; transform: translate(-50%,-50%) scale(.65); }
+      to { opacity: 1; transform: translate(-50%,-50%) scale(1.5); }
+    }
+    .escena.zoomed .destellos-orbita { filter: drop-shadow(0 0 5px rgba(80,220,255,.6)); }
+
+    .anillo {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 520px;
+      height: 245px;
+      margin-left: -260px;
+      margin-top: -122px;
+      border-radius: 50%;
+      transform-style: preserve-3d;
+      transform: rotateX(66deg) rotateZ(-12deg);
+      z-index: 3;
+      pointer-events: none;
+      transition: filter 0.5s ease;
+      filter: drop-shadow(0 0 8px rgba(49, 197, 235, 0.3));
+    }
+
+    .palabra-anillo {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 2.1px;
+      height: 2.1px;
+      border-radius: 50%;
+      background: #7ceeff;
+      box-shadow: 0 0 5px #39c9f0, 0 0 9px rgba(57, 201, 240, 0.65);
+      transition: width 0.55s ease, height 0.55s ease, opacity 0.55s ease, box-shadow 0.55s ease;
+      pointer-events: none;
+    }
+
+    /* Al acercarse, el aro conserva únicamente partículas, ahora más pequeñas. */
+    .escena.zoomed .anillo .palabra-anillo {
+      width: 1.05px;
+      height: 1.05px;
+      background: #b8f8ff;
+      box-shadow: 0 0 3px rgba(40, 191, 232, 0.8), 0 0 6px rgba(40, 191, 232, 0.45);
+    }
+
+    .escena.zoomed .planeta {
+      box-shadow:
+        0 0 24px rgba(89, 226, 255, 1),
+        0 0 65px rgba(25, 157, 220, 0.85),
+        0 0 120px rgba(18, 111, 183, 0.5),
+        inset -22px -10px 38px rgba(0, 4, 22, 0.8);
+    }
+
+    .escena.zoomed {
+      transform: scale(1.22);
+      transition: transform 0.65s ease;
+    }
+
+    .planeta {
+      transition: box-shadow 0.6s ease, filter 0.6s ease;
+    }
+
+    .frase-final {
+      max-width: 620px;
+      margin: 28px auto 0;
+      color: #a9eefa;
+      font-size: clamp(16px, 2.5vw, 20px);
+      line-height: 1.6;
+      text-shadow: 0 0 12px rgba(46, 190, 225, 0.35);
+    }
+
+    .traduccion {
+      display: block;
+      margin-top: 5px;
+      color: #829eb8;
+      font-size: 14px;
+    }
+
+    .controles {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 1px solid rgba(139, 233, 253, 0.65);
+      border-radius: 999px;
+      padding: 11px 19px;
+      background: rgba(32, 54, 115, 0.75);
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(83, 109, 254, 0.25);
+    }
+
+    button:hover {
+      background: rgba(65, 91, 170, 0.9);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: rgba(3, 5, 18, 0.78);
+      z-index: 10;
+    }
+
+    .modal.visible { display: flex; }
+
+    .tarjeta {
+      width: min(440px, 100%);
+      padding: 30px 24px;
+      border: 1px solid rgba(139, 233, 253, 0.55);
+      border-radius: 22px;
+      background: linear-gradient(145deg, #17275c, #090d27);
+      box-shadow: 0 0 35px rgba(83, 109, 254, 0.45);
+    }
+
+    .tarjeta h2 {
+      margin-top: 0;
+      color: #8ceeff;
+    }
+
+    .tarjeta p {
+      color: #edf1ff;
+      line-height: 1.6;
+      font-size: 17px;
+    }
+
+    @media (max-width: 430px) {
+      .escena { width: 100%; height: 310px; overflow: visible; }
+      .planeta { width: 220px; height: 220px; }
+      /* En pantallas pequeñas reducimos la inclinación para que la órbita
+         conserve una forma más equilibrada y no parezca aplastada. */
+      .anillo {
+        transform: rotateX(54deg) rotateZ(-12deg) scale(0.68);
+        transform-origin: 50% 50%;
+      }
+      .destellos-orbita { transform: scale(0.88); }
+      .escena.zoomed { transform: scale(1.04); }
+    }
+  </style>
+</head>
+<body>
+  <div class="cielo-fugaz" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <h1>A Little Universe of Friendship</h1>
+  <p class="intro">¡Hope World! 
+
+  <main class="universo">
+    <div class="escena">
+      <div class="planeta">
+        <div class="capa-palabras" id="planeta">
+          <canvas class="globo-canvas" id="globoCanvas" aria-label="Planeta digital: continentes de puntos que se convierten en palabras al acercar"></canvas>
+        </div>
+      </div>
+      <div class="destellos-orbita" id="destellos" aria-hidden="true"></div>
+      <div class="anillo" id="anillo"></div>
+    </div>
+  </main>
+
+  <div class="controles">
+    <button id="botonAcercar">⌕ Acercar planeta</button>
+    <button id="botonPausa">Ⅱ Pausar planeta</button>
+    <button id="botonDedicatoria">✧ Una sorpresa para ti ✧</button>
+  </div>
+  <p class="frase-final">
+    “Even in the darkest universe, you never walk alone.”
+    <span class="traduccion">Incluso en el universo más oscuro, nunca caminas solo.</span>
+  </p>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="tituloDedicatoria">
+    <div class="tarjeta">
+      <h2 id="tituloDedicatoria">Un mensaje para ti</h2>
+      <p id="mensajeDedicatoria"></p>
+      <button id="cerrarModal">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    // GLOBO DIGITAL: continentes dibujados con puntos luminosos.
+    // Al acercar, una parte de los puntos se convierte en palabras legibles.
+    const canvas = document.getElementById("globoCanvas");
+    const ctx = canvas.getContext("2d");
+    const escena = document.querySelector(".escena");
+    const palabrasMapa = [
+      // Palabras breves de ánimo en español e inglés.
+      "PUEDES", "AVANZA", "CONFÍA", "RESISTE", "CRECE", "BRILLA", "SUEÑA", "VIVE",
+      "FUERZA", "VALOR", "CALMA", "PAZ", "LUZ", "ESPERANZA", "SONRÍE", "RESPIRA",
+      "ÁNIMO", "TÚ PUEDES", "SIGUE", "INTENTA", "APRENDE", "FLORECE", "IMAGINA", "CREE",
+      "HOPE", "COURAGE", "SHINE", "GROW", "DREAM", "BELIEVE", "BREATHE", "RISE",
+      "STRONG", "BRAVE", "PEACE", "JOY", "KINDNESS", "HAPPINESS", "POSSIBLE", "INSPIRE",
+      "KEEP GOING", "YOU MATTER", "BE BRAVE", "STAY KIND", "ONE DAY", "NEW BEGINNING", "SMILE", "HOPEFUL",
+      "DESTACA", "INTÉNTALO", "AVENTURA", "CAMINO", "META", "LOGRA", "DESCUBRE", "CREATIVIDAD",
+      "AMISTAD", "APOYO", "JUNTOS", "CONTIGO", "GRACIAS", "ALEGRÍA", "ILUSIÓN", "MOMENTOS",
+      "BRIGHT", "SHINE ON", "YOU CAN", "DREAM BIG", "BE YOU", "KEEP FAITH", "START AGAIN", "GOOD THINGS",
+      "SERENIDAD", "PACIENCIA", "ENTUSIASMO", "OPTIMISMO", "FORTALEZA", "TALENTO", "INFINITO", "UNIVERSO",
+      "ADELANTE", "VALIENTE", "MARAVILLA", "SONRISAS", "POSIBILIDAD", "PROGRESO", "LIBERTAD", "ENERGÍA",
+      "LIGHT", "WONDER", "CREATE", "EXPLORE", "DISCOVER", "SHARE", "SUPPORT", "RESPECT",
+      "SUNRISE", "BRIGHTER", "BELONG", "CONNECT", "ADVENTURE", "HORIZON", "THANKFUL", "FRIENDSHIP",
+      "PASO A PASO", "TODO LLEGA", "SIGUE CRECIENDO", "ERES CAPAZ", "NUNCA TE RINDAS", "CONFÍA EN TI",
+      "SÉ FUERTE", "UN DÍA MÁS", "VAMOS", "VALIENTE", "RENACE", "CREER", "LOGRAR", "PAZ INTERIOR",
+      "SONRÍE", "AVANZAR", "BRILLA", "TÚ IMPORTAS", "BUEN DÍA", "NUEVO SOL", "SIN MIEDO", "ADELANTE",
+      "YOU GOT THIS", "BE KIND", "BE HOPEFUL", "RISE UP", "STAY STRONG", "SHINE BRIGHT", "DONT QUIT",
+      "GREATNESS", "COURAGE", "PERSIST", "BLOOM", "THRIVE", "FOCUS", "FAITH", "DARING", "GENTLE",
+      "HOPEFUL", "WORTHY", "CAPABLE", "POSSIBLE", "GLOW", "BEGIN", "GROWTH", "HEAL", "BOLD", "CALM"
+    ];
+
+    // Contornos geográficos simplificados en longitud/latitud.
+    // La vista inicial está centrada en África, Europa y Asia como la referencia.
+    const masas = [
+      // África
+      [[-17,37],[-5,36],[10,37],[23,33],[33,23],[43,12],[50,2],[42,-12],[39,-20],[31,-34],[18,-35],[11,-26],[2,-17],[-5,-5],[-14,7],[-17,20]],
+      // Europa
+      [[-10,36],[-9,44],[-2,50],[5,54],[12,55],[18,60],[28,60],[33,67],[42,61],[40,52],[31,45],[23,39],[12,36],[2,36]],
+      // Asia
+      [[28,70],[45,72],[60,68],[75,72],[90,70],[105,66],[120,58],[135,52],[145,45],[137,36],[125,28],[118,18],[108,10],[100,5],[92,8],[83,20],[75,25],[67,24],[58,28],[50,38],[43,45],[35,53]],
+      // Península arábiga
+      [[35,31],[48,30],[56,22],[51,13],[43,12],[37,20]],
+      // India
+      [[68,25],[82,28],[89,21],[84,8],[77,5],[72,15]],
+      // Sudeste asiático
+      [[95,20],[108,18],[119,10],[125,2],[118,-7],[110,-5],[104,3]],
+      // Japón / islas del este asiático
+      [[130,42],[141,45],[145,37],[138,32]],
+      // América del Norte (visible en giro)
+      [[-168,66],[-145,70],[-125,60],[-112,53],[-95,50],[-82,45],[-65,48],[-58,40],[-78,25],[-97,17],[-112,28],[-130,43],[-150,55]],
+      // América del Sur
+      [[-81,12],[-70,10],[-58,5],[-48,-5],[-44,-18],[-52,-31],[-62,-54],[-71,-42],[-77,-20]],
+      // Centroamérica: istmo visible entre México y el norte de Sudamérica
+      [[-93,18],[-89,17],[-86,15],[-84,11],[-81,8],[-77,8],[-78,12],[-82,15],[-86,18],[-90,19]],
+      // Groenlandia
+      [[-53,83],[-25,80],[-20,68],[-42,59],[-55,65]],
+      // Australia
+      [[113,-11],[130,-10],[145,-17],[154,-28],[146,-39],[132,-44],[116,-34],[112,-22]],
+      // Madagascar
+      [[48,-13],[51,-17],[49,-25],[46,-22]],
+      // Reino Unido y alrededores
+      [[-8,58],[-4,59],[-2,53],[-6,50],[-8,54]]
+    ];
+
+    // Corrige coordenadas de vértices expresadas como números enteros.
+    masas[1] = [[-10,36],[-9,44],[-2,50],[5,54],[12,55],[18,60],[28,60],[33,67],[42,61],[40,52],[31,45],[23,39],[12,36],[2,36]];
+    masas[8] = [[-81,12],[-70,10],[-58,5],[-48,-5],[-44,-18],[-52,-31],[-62,-54],[-71,-42],[-77,-20]];
+
+    function dentroPoligono(lon, lat, poligono) {
+      let dentro = false;
+      for (let i = 0, j = poligono.length - 1; i < poligono.length; j = i++) {
+        const [xi, yi] = poligono[i], [xj, yj] = poligono[j];
+        const cruza = ((yi > lat) !== (yj > lat)) &&
+          (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 0.00001) + xi);
+        if (cruza) dentro = !dentro;
+      }
+      return dentro;
+    }
+
+    function esTierra(lon, lat) {
+      return masas.some(poly => dentroPoligono(lon, lat, poly));
+    }
+
+    let giroGlobo = 0;
+    let globoPausado = false;
+    let zoomActivo = false;
+    let anchoCanvas = 460;
+    let altoCanvas = 460;
+    const puntosMapa = [];
+    const posicionesPalabras = [];
+
+    function prepararCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      anchoCanvas = Math.max(1, rect.width);
+      altoCanvas = Math.max(1, rect.height);
+      canvas.width = Math.round(anchoCanvas * dpr);
+      canvas.height = Math.round(altoCanvas * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      puntosMapa.length = 0;
+
+      // Malla de puntos de océano y continentes sobre una esfera.
+      for (let lat = -82; lat <= 82; lat += 3.2) {
+        for (let lon = -180; lon < 180; lon += 3.2) {
+          const tierra = esTierra(lon, lat);
+          if (!tierra) {
+            puntosMapa.push({ lon, lat, tierra: false, borde: false });
+            continue;
+          }
+          // Calculamos el borde una sola vez, no en cada fotograma.
+          const borde = !esTierra(lon + 3.2, lat) ||
+                        !esTierra(lon - 3.2, lat) ||
+                        !esTierra(lon, lat + 3.2) ||
+                        !esTierra(lon, lat - 3.2);
+          puntosMapa.push({ lon, lat, tierra: true, borde });
+        }
+      }
+
+      // Palabras ancladas a la superficie: una malla más densa y separación
+      // moderada para llenar mejor los continentes sin convertirlas en un bloque.
+      posicionesPalabras.length = 0;
+      const candidatos = [];
+      for (let lat = -58; lat <= 82; lat += 2.7) {
+        const pasoLon = Math.max(4.7, 6.5 / Math.max(0.38, Math.cos(lat * Math.PI / 180)));
+        const offset = (Math.floor((lat + 58) / 2.7) % 2) * pasoLon * 0.5;
+        for (let lon = -179 + offset; lon <= 179; lon += pasoLon) {
+          if (esTierra(lon, lat)) candidatos.push({ lon, lat });
+        }
+      }
+      // Mezcla determinista para que las palabras queden repartidas y no en franjas.
+      candidatos.sort((a, b) => {
+        const ka = Math.sin((a.lon + 180) * 0.071) + Math.cos(a.lat * 0.083) + Math.sin(a.lat * 0.17 + a.lon * 0.03) * 0.35;
+        const kb = Math.sin((b.lon + 180) * 0.071) + Math.cos(b.lat * 0.083) + Math.sin(b.lat * 0.17 + b.lon * 0.03) * 0.35;
+        return ka - kb;
+      });
+      let indicePalabra = 0;
+      const separacionMinima = 7.4;
+      const agregarPalabra = (c) => {
+        const x = c.lon * Math.cos(c.lat * Math.PI / 180);
+        const y = c.lat;
+        const libre = posicionesPalabras.every(p => {
+          const px = p.lon * Math.cos(p.lat * Math.PI / 180);
+          const py = p.lat;
+          return Math.hypot(x - px, y - py) >= separacionMinima;
+        });
+        if (!libre) return false;
+        posicionesPalabras.push({ lon: c.lon, lat: c.lat, texto: palabrasMapa[indicePalabra % palabrasMapa.length] });
+        indicePalabra++;
+        return true;
+      };
+      // Reservamos primero algunos lugares para el istmo de Centroamérica,
+      // para que no desaparezca entre los dos grandes bloques americanos.
+      const centroAmerica = candidatos.filter(c => c.lon >= -94 && c.lon <= -76 && c.lat >= 7 && c.lat <= 20);
+      for (const c of centroAmerica) {
+        agregarPalabra(c);
+        if (posicionesPalabras.length >= 5) break;
+      }
+      for (const c of candidatos) {
+        if (posicionesPalabras.length >= 190) break;
+        agregarPalabra(c);
+      }
+    }
+
+    function proyectar(lon, lat, cx, cy, radio) {
+      const latR = lat * Math.PI / 180;
+      const lonR = (lon - 18) * Math.PI / 180;
+      const x = Math.cos(latR) * Math.sin(lonR);
+      const y = -Math.sin(latR);
+      const z = Math.cos(latR) * Math.cos(lonR);
+      return { x: cx + x * radio, y: cy + y * radio, z };
+    }
+
+    function dibujarGlobo() {
+      const w = anchoCanvas, h = altoCanvas;
+      const cx = w / 2, cy = h / 2;
+      const r = Math.min(w, h) * 0.475;
+      ctx.clearRect(0, 0, w, h);
+
+      // Halo atmosférico turquesa.
+      const halo = ctx.createRadialGradient(cx, cy, r * 0.72, cx, cy, r * 1.12);
+      halo.addColorStop(0, "rgba(0,220,242,0)");
+      halo.addColorStop(0.78, "rgba(0,220,242,0.055)");
+      halo.addColorStop(0.94, "rgba(0,220,242,0.16)");
+      halo.addColorStop(1, "rgba(0,220,242,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 1.12, 0, Math.PI * 2); ctx.fill();
+
+      // Sombra esférica y brillo lateral.
+      const sphere = ctx.createRadialGradient(cx - r * 0.28, cy - r * 0.32, r * 0.08, cx, cy, r);
+      sphere.addColorStop(0, "rgba(7,65,83,0.72)");
+      sphere.addColorStop(0.62, "rgba(2,27,43,0.92)");
+      sphere.addColorStop(1, "rgba(0,4,14,0.98)");
+      ctx.fillStyle = sphere;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.995, 0, Math.PI * 2); ctx.clip();
+
+      // Puntos oceánicos muy tenues que dan textura digital al globo.
+      for (const p of puntosMapa) {
+        const lon = p.lon + giroGlobo;
+        const q = proyectar(lon, p.lat, cx, cy, r);
+        if (q.z <= 0) continue;
+        if (!p.tierra) {
+          ctx.fillStyle = `rgba(23,151,177,${0.10 + q.z * 0.13})`;
+          ctx.beginPath(); ctx.arc(q.x, q.y, 0.55, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      if (!zoomActivo) {
+        // Vista lejana: continentes construidos con puntos luminosos.
+        for (const p of puntosMapa) {
+          if (!p.tierra) continue;
+          const q = proyectar(p.lon + giroGlobo, p.lat, cx, cy, r);
+          if (q.z <= 0) continue;
+          const alpha = (0.30 + q.z * 0.55) * (p.borde ? 1 : 0.76);
+          ctx.fillStyle = p.borde
+            ? `rgba(42,239,250,${alpha})`
+            : `rgba(26,190,216,${alpha})`;
+          ctx.shadowColor = p.borde ? "#20efff" : "#08aeca";
+          ctx.shadowBlur = p.borde ? 4 : 1.5;
+          ctx.beginPath();
+          ctx.arc(q.x, q.y, p.borde ? 1.05 : 0.72, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Vista cercana: se ocultan TODOS los puntos de los continentes.
+        // Solo quedan palabras pequeñas, separadas y ancladas al globo.
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "700 4.8px Arial, sans-serif";
+        ctx.shadowColor = "#00eaff";
+        ctx.shadowBlur = 4;
+        for (const item of posicionesPalabras) {
+          const q = proyectar(item.lon + giroGlobo, item.lat, cx, cy, r);
+          if (q.z < 0.24) continue;
+          ctx.fillStyle = `rgba(145,250,255,${0.72 + q.z * 0.26})`;
+          ctx.fillText(item.texto, q.x, q.y, 25);
+        }
+      }
+      ctx.shadowBlur = 0;
+
+      // Borde luminoso del planeta.
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 0.5, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(33,231,245,0.72)";
+      ctx.lineWidth = 1.25;
+      ctx.shadowColor = "#00eaff";
+      ctx.shadowBlur = 12;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    function animarGlobo() {
+      if (!globoPausado) giroGlobo = (giroGlobo + 0.19) % 360;
+      dibujarGlobo();
+      requestAnimationFrame(animarGlobo);
+    }
+
+    prepararCanvas();
+    animarGlobo();
+    window.addEventListener("resize", prepararCanvas);
+
+    // El anillo es una órbita fija: sus puntos nunca giran.
+    document.getElementById("botonAcercar").addEventListener("click", () => {
+      zoomActivo = !zoomActivo;
+      escena.classList.toggle("zoomed", zoomActivo);
+      document.getElementById("botonAcercar").textContent =
+        zoomActivo ? "⌕ Alejar planeta" : "⌕ Acercar planeta";
+      dibujarGlobo();
+    });
+
+    document.getElementById("botonPausa").addEventListener("click", (evento) => {
+      globoPausado = !globoPausado;
+      evento.currentTarget.textContent = globoPausado ? "▶ Reanudar planeta" : "Ⅱ Pausar planeta";
+    });
+
+    // ANILLO: cinco filas de partículas luminosas, sin palabras.
+    const anillo = document.getElementById("anillo");
+    const filas = 5;
+    const cantidadPorFila = 84;
+
+    for (let fila = 0; fila < filas; fila++) {
+      for (let i = 0; i < cantidadPorFila; i++) {
+        const angulo = (i / cantidadPorFila) * Math.PI * 2;
+        const radioX = 132 + fila * 9;
+        const radioY = 42 + fila * 5;
+        const x = Math.cos(angulo) * radioX;
+        const y = Math.sin(angulo) * radioY;
+
+        const punto = document.createElement("span");
+        punto.className = "palabra-anillo";
+        punto.setAttribute("aria-hidden", "true");
+        punto.style.transform = `
+          translate(-50%, -50%)
+          translate(${x}px, ${y}px)
+        `;
+        anillo.appendChild(punto);
+      }
+    }
+
+    // Pequeñas partículas alrededor del planeta que titilan suavemente.
+    const destellos = document.getElementById("destellos");
+    for (let i = 0; i < 190; i++) {
+      // Distribución en varias capas y ángulos para evitar un simple círculo uniforme.
+      const angulo = i * 2.399963229728653;
+      const radio = 116 + ((i * 37) % 83);
+      const punto = document.createElement("span");
+      punto.className = "destello";
+      punto.style.left = `calc(50% + ${Math.cos(angulo) * radio}px)`;
+      punto.style.top = `calc(50% + ${Math.sin(angulo) * radio}px)`;
+      punto.style.setProperty("--tam", `${1.1 + (i % 6) * 0.42}px`);
+      punto.style.setProperty("--dur", `${1.4 + (i % 9) * 0.43}s`);
+      punto.style.setProperty("--ret", `${-(i % 17) * 0.23}s`);
+      destellos.appendChild(punto);
+    }
+
+    // DEDICATORIA SORPRESA.
+    const dedicatorias = [
+      "Aunque no todos los días sean fáciles, recuerda que no tienes que atravesarlos en soledad. Aquí tienes una amistad que te acompaña.",
+      "La mañana volverá porque ninguna oscuridad, ninguna estación, puede durar para siempre.","we gonna touch the sky, 'fore the day we die Moment is yet to come, yeah 자 이제 시작이야 the best yet to come.",
+      "언제 어디서든 나 당신들을 응원할게 (dream) ",  " 다 괜찮아질 거야, 다 괜찮아질 거야,다 괜찮아질 거야, 다 괜찮아질 거야,다 괜찮아질 거야, 다 괜찮아질 거야,다 괜찮아질 거야, 다 괜찮아질 거야,다 괜찮아질 거야, 다 괜찮아질 거야",
+      "No temas, que yo estoy contigo; no te desanimes, que yo soy tu Dios. Yo soy quien te da fuerzas.",
+      "La mañana volverá porque ninguna oscuridad, ninguna estación, puede durar para siempre.",
+      "Que nunca te falten motivos para volver a sonreír, personas que te escuchen y momentos que te recuerden lo valioso que eres.",
+      "Si hoy el día pesa un poquito más, ve paso a paso. No tienes que resolverlo todo ahora. Cuenta conmigo.",
+      "Hay personas que hacen más bonito nuestro universo simplemente por existir. Tú eres una de ellas.",
+      "Deposita en él toda ansiedad, porque él cuida de TI.",
+      "You are never alone.", "Nunca estás solo. Incluso en los días difíciles, recuerda que hay personas que te aprecian y quieren verte bien.",
+     " if you can't fly, run, if you can't run, walk, if you can't walk, crawl, even if you have to crawl, gear up, Today We Will Survive","Some friendships make life brighter.",
+     "Me alegra que nuestros caminos se hayan cruzado.", "Keep shining, even on cloudy days.",
+     "Siempre habrá nuevos motivos para sonreír.", 
+      "You don't have to figure everything out today.",
+     "No tienes que resolverlo todo hoy. Ve a tu ritmo y recuerda que puedes contar con una amistad sincera."
+
+     ];
+
+    
+
+    const modal = document.getElementById("modal");
+    const mensaje = document.getElementById("mensajeDedicatoria");
+
+    document.getElementById("botonDedicatoria").addEventListener("click", () => {
+      const indice = Math.floor(Math.random() * dedicatorias.length);
+      mensaje.textContent = dedicatorias[indice];
+      modal.classList.add("visible");
+    });
+
+    document.getElementById("cerrarModal").addEventListener("click", () => {
+      modal.classList.remove("visible");
+    });
+
+    modal.addEventListener("click", (evento) => {
+      if (evento.target === modal) modal.classList.remove("visible");
+    });
+  </script>
+  <p class="frase-final">
+    <span ceado por >Esmeralda</span>
+  </p>
+</body>
+</html>
